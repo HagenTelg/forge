@@ -66,26 +66,8 @@ class Shortwave(SolarTimeSeries):
         self.processing[trace.data_record] = self.CalculateTotalGlobal()
 
 
-        albedo = SolarTimeSeries.Graph()
-        albedo.title = "Albedo"
-        albedo.contamination = f'{mode}-contamination'
-        self.graphs.append(albedo)
-
-        ratio = SolarTimeSeries.Axis()
-        ratio.format_code = '.3f'
-        ratio.range = [0.0, 1.5]
-        albedo.axes.append(ratio)
-
-        trace = SolarTimeSeries.Trace(ratio)
-        trace.legend = "Upwelling/Downwelling"
-        trace.data_record = f'{mode}-albedo'
-        trace.data_field = 'albedo'
-        albedo.traces.append(trace)
-        self.processing[trace.data_record] = self.CalculateAlbedo()
-
 
 class ShortwaveSimplified(Shortwave):
     def __init__(self, mode: str, latitude: typing.Optional[float] = None, longitude: typing.Optional[float] = None,
                  **kwargs):
         super().__init__(mode, latitude, longitude, **kwargs)
-        self.graphs.pop()
