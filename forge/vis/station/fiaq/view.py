@@ -1,5 +1,6 @@
 import typing
 from ..default.view import detach, View, aerosol_views, ozone_views, radiation_views
+from ..default.aerosol.admagiccpc import ADMagicCPC250Status
 from ..default.aerosol.t640 import T640MassAethalometer, T640Status
 from ..default.aerosol.editing.t640 import EditingT640
 from ..default.ozone.teledynen500 import NOxConcentration, TeledyneN500Status
@@ -7,6 +8,10 @@ from ..default.ozone.editing.teledynen500 import EditingNOxConcentration
 
 
 station_views = detach(aerosol_views, ozone_views, radiation_views)
+
+
+station_views['aerosol-raw-cpcstatus'] = ADMagicCPC250Status('aerosol-raw')
+station_views['aerosol-realtime-cpcstatus'] = ADMagicCPC250Status('aerosol-realtime', realtime=True)
 
 
 station_views['aerosol-raw-mass'] = T640MassAethalometer('aerosol-raw')
