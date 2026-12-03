@@ -12,6 +12,10 @@ station_views = detach(aerosol_views, ozone_views, radiation_views)
 station_views['aerosol-raw-cpcstatus'] = ADMagicCPC250Status('aerosol-raw')
 station_views['aerosol-realtime-cpcstatus'] = ADMagicCPC250Status('aerosol-realtime', realtime=True)
 
+station_views['aerosol-raw-cpcstatus'] = ADMagicCPC250Status('aerosol-raw')
+station_views['aerosol-realtime-cpcstatus'] = ADMagicCPC250Status('aerosol-realtime', realtime=True)
+
+
 station_views['aerosol-raw-mass'] = T640MassAethalometer('aerosol-raw')
 station_views['aerosol-raw-t640status'] = T640Status('aerosol-raw')
 station_views['aerosol-editing-mass'] = EditingT640('aerosol')

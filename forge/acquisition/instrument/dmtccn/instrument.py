@@ -33,7 +33,6 @@ class _BinVariable(VariableLastValid):
 class Instrument(StreamingInstrument):
     INSTRUMENT_TYPE = _INSTRUMENT_TYPE
     MANUFACTURER = "DMT"
-    MODEL = "CCN"
     DISPLAY_LETTER = "N"
     TAGS = frozenset({"aerosol", _INSTRUMENT_TYPE})
     SERIAL_PORT = {'baudrate': 9600}
@@ -76,7 +75,16 @@ class Instrument(StreamingInstrument):
             super().__init__(config, single_entry=single_entry)
             self.constant_temperature = (len(self.active) == 1)
 
+    @property
+    def MODEL(self):
+        if self._multicolumn:
+            return "CCN-200"
+        return "CCN"
+
     def __init__(self, context: StreamingContext):
+        self._multicolumn = context.config.get('COLUMN')
+        if self._multicolumn:
+            self._multicolumn = int(self._multicolumn)
         super().__init__(context)
 
         self._report_interval: float = float(context.config.get('REPORT_INTERVAL', default=2.0))
@@ -85,6 +93,8 @@ class Instrument(StreamingInstrument):
         self._temperature_schedule: typing.Optional["Instrument._TemperatureSchedule"] = None
         if temperature_schedule:
             self._temperature_schedule = self._TemperatureSchedule(temperature_schedule)
+            if self._multicolumn:
+                _LOGGER.warning("temperature scheduling is not supported for multicolumn instruments")
 
         self.data_N = self.input("N")
         self.data_Ttec1 = self.input("Ttec1")
@@ -268,6 +278,12 @@ class Instrument(StreamingInstrument):
         self.report_alarm()
 
     def _parse_H(self, fields: typing.List[bytes], allow_combined: bool = True) -> bool:
+        if self._multicolumn:
+            allow_combined = False
+            if self._multicolumn > 1:
+                offset = 16 * (self._multicolumn - 1)
+                fields = fields[:2] +  fields[2 + offset:2 + offset + 16]
+
         try:
             (
                 record_id, raw_time, SSset, temp_stable,
@@ -314,6 +330,12 @@ class Instrument(StreamingInstrument):
         return combined
 
     def _parse_C(self, fields: typing.List[bytes], allow_combined: bool = True) -> bool:
+        if self._multicolumn:
+            allow_combined = False
+            if self._multicolumn > 1:
+                offset = 23 * (self._multicolumn - 1)
+                fields = fields[:1] +  fields[1 + offset:1 + offset + 23]
+
         try:
             (
                 record_id, bin_number, N, adc_overflow,

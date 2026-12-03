@@ -762,6 +762,23 @@ channel = 2
 # ...
 ```
 
+## DMT CCN-200 multi-column CCN instruments
+
+This is represented as two single column instruments, with the second reading from the first.
+
+```toml
+[instrument.N11]
+type = "dmtccn"
+serial_port = "/dev/serial/by-id/..."
+cut_size = false
+column = 1
+
+[instrument.N12]
+type = "dmtccn"
+unix_socket = "/run/forge-serial-N11/raw.sock"
+column = 2
+```
+
 ## Changing instrument report interval
 
 ```toml
