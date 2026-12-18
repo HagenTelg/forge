@@ -64,7 +64,7 @@ def angstrom_exponent_at_wavelength(
     if values is None:
         values = variable.values
 
-    result = np.full(variable.times.shape[0], nan)
+    result = np.full(variable.wavelength_selected_shape(), nan)
     for wavelengths, value_select, time_select in variable.select_wavelengths():
         if len(wavelengths) <= 1:
             continue

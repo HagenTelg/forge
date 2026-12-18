@@ -100,6 +100,10 @@ class SelectedVariable(ABC):
         pass
 
     @abstractmethod
+    def wavelength_selected_shape(self) -> typing.Tuple[int]:
+        pass
+
+    @abstractmethod
     def commit(self) -> None:
         pass
 
@@ -207,6 +211,9 @@ class EmptySelectedVariable(SelectedVariable):
             tail_index_only: bool = False,
     ) -> typing.Iterator[typing.Tuple[typing.List[float], typing.List[typing.Tuple], typing.Tuple]]:
         return iter(())
+
+    def wavelength_selected_shape(self) -> typing.Tuple[int]:
+        return self.shape
 
     def commit(self) -> None:
         pass
@@ -702,3 +709,13 @@ class DataVariable(SelectedVariable):
                 wavelength_selectors.append(assemble_wavelength_index(time_selector, idx))
 
             yield sorted_wavelengths.tolist(), wavelength_selectors, (time_selector, )
+
+    def wavelength_selected_shape(self) -> typing.Tuple[int]:
+        if "wavelength" not in self.variable.dimensions:
+            return self.shape
+
+        dimension_number = self.variable.dimensions.index("wavelength")
+        result = list(self.shape)
+        del result[dimension_number]
+        return tuple(result)
+
