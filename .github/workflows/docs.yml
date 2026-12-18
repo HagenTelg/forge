@@ -1,0 +1,36 @@
+name: Documentation
+
+on:
+  push:
+    paths: &docs-paths
+      - "docs/**"
+      - "requirements.txt"
+      - "environment.yml"
+      - "tools/generate_environment.py"
+      - "forge/const.py"
+      - "forge/vis/station/bnd/**"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths: *docs-paths
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: docs/requirements.txt
+      - name: Check that Conda environments match the requirements
+        run: |
+          python tools/generate_environment.py
+          git diff --exit-code -- environment.yml docs/environment.yml
+      - run: python -m pip install -r docs/requirements.txt
+      - run: make -C docs html SPHINXBUILD=sphinx-build
+      - run: git apply --check docs/examples/bnd-r99.patch
+      - run: python -m compileall -q docs/examples

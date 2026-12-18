@@ -1,8 +1,7 @@
 # Forge visualization example configuration.
 #
-# Dynaconf reads this file from the process working directory.  Run Forge
-# services from this directory, or copy the desired settings into the
-# settings file loaded by those services.
+# Copy this example to settings.toml in the process working directory or
+# in ROOT_PATH_FOR_DYNACONF. See docs/archive.md for server and local setups.
 #
 # Only the original localhost example access block below is enabled.  Every
 # setting added as documentation is commented out so that copying this file
@@ -16,8 +15,8 @@
 # [server]
 # debug = false
 
-# Marks rendered pages as an offline/local deployment (for example, the page
-# header shows the offline label).
+# Use bundled jQuery and icon styles instead of external CDNs. This does
+# not change the archive connection.
 # offline = false
 
 # Redirects favicon requests to this URL instead of serving the bundled icon.
@@ -187,8 +186,9 @@ write = true
 # Archive host, URL, or absolute Unix-socket path used when url is absent.
 # server = "127.0.0.1"
 
-# Unix socket used when neither url nor server is set.  The ultimate default
-# is /run/forge-archive.socket.
+# Unix socket used when neither url nor server is set. Many CLI clients
+# then check FORGE_ARCHIVE. Native web reads, saves and passes skip that
+# environment fallback. The ultimate default is /run/forge-archive.socket.
 # socket = "/run/forge-archive.socket"
 
 # TCP port used with archive hosts that do not include a port.  The code

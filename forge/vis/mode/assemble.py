@@ -37,15 +37,25 @@ def lookup_mode(request: Request, station: str, mode_name: str) -> typing.Option
     return station_data(station, 'mode', 'get')(station, mode_name)
 
 
+def _example_modes() -> VisibleModes:
+    from .example import example_view_list, example_view_list2, example_view_list3, example_editing
+    return VisibleModes([
+        ModeGroup("Mode Group", [example_view_list, example_view_list2, example_editing]),
+        ModeGroup("Second Group", [example_view_list3])
+    ])
+
+
 def visible_modes(request: Request, station: str, mode_name: typing.Optional[str] = None) -> VisibleModes:
     if mode_name is not None and mode_name.startswith("example-"):
-        from .example import example_view_list, example_view_list2, example_view_list3, example_editing
-        return VisibleModes([
-            ModeGroup("Mode Group", [example_view_list, example_view_list2, example_editing]),
-            ModeGroup("Second Group", [example_view_list3])
-        ])
+        return _example_modes()
 
-    return station_data(station, 'mode', 'visible')(station, mode_name)
+    modes = station_data(station, 'mode', 'visible')(station, mode_name)
+    # The demo grants example-* only, and the home page opens /station/nil without a mode.
+    if station == 'nil' and mode_name is None and modes.default_mode(request, station) is None:
+        examples = _example_modes()
+        if examples.default_mode(request, station) is not None:
+            return examples
+    return modes
 
 
 def mode_exists(request: Request, station: str, mode_name: str) -> bool:

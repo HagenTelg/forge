@@ -8,3 +8,7 @@ build/
 settings.*
 .env
 forge.code-workspace
+
+/.venv/
+/.venv-docs/
+/docs/_build/

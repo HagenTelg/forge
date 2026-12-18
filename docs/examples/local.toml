@@ -1,0 +1,27 @@
+# Disposable BND exercise only. Run all services from the same private directory.
+[server]
+offline = true
+
+[archive]
+enable_forge = true
+socket = "archive.sock"
+storage_directory = "archive"
+
+[archive.update.edited]
+control_socket = "edited.sock"
+state = "state/edited"
+
+[archive.update.clean]
+control_socket = "clean.sock"
+state = "state/clean"
+
+[authentication]
+trusted_hosts = ["127.0.0.1", "localhost"]
+
+[[authentication.static]]
+ip = "127.0.0.1"
+station = "bnd"
+mode = "radiation-*"
+name = "Local reviewer"
+initials = "LR"
+write = true

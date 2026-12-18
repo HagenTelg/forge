@@ -1,0 +1,106 @@
+diff --git a/forge/vis/station/bnd/data.py b/forge/vis/station/bnd/data.py
+index dc0d7d2..6ed3efd 100644
+--- a/forge/vis/station/bnd/data.py
++++ b/forge/vis/station/bnd/data.py
+@@ -188,6 +188,12 @@ else:
+     data_records.update(aerosol_public)
+     data_records.update(radiation_data)
+
++    for stage in ("raw", "editing", "clean"):
++        data_records[f"radiation-{stage}-r99"] = DataRecord({
++            "flux": [Selection(instrument_id="R99", variable_id="Rdg",
++                               require_tags={"radiation", "secondary"})],
++        })
++
+
+     for archive in ("raw", "editing", "clean", "avgh"):
+         data_records[f"aerosol-{archive}-cnc"] = DataRecord({
+diff --git a/forge/vis/station/bnd/export.py b/forge/vis/station/bnd/export.py
+new file mode 100644
+index 0000000..336ee8e
+--- /dev/null
++++ b/forge/vis/station/bnd/export.py
+@@ -0,0 +1,24 @@
++from ..cpd3 import use_cpd3
++from ..default import export as base
++
++if use_cpd3("bnd"):
++    get, visible = base.get, base.visible
++else:
++    from forge.vis.export.archive import ExportCSV, Selection
++
++    entries = dict(base.export_entries)
++    entries["radiation"] = {
++        stage: [ExportCSV("r99", "R99 comparison", [
++            ExportCSV.Column([Selection(instrument_id="R99", variable_id="Rdg",
++                                        require_tags={"radiation", "secondary"})],
++                             header="Rdg_R99"),
++        ], format=ExportCSV.Format(cut_size=False))]
++        for stage in ("raw", "clean")
++    }
++
++    def get(station, mode_name, export_key, start_epoch_ms, end_epoch_ms, directory):
++        return base.export_get(station, mode_name, export_key, start_epoch_ms,
++                               end_epoch_ms, directory, entries)
++
++    async def visible(station, mode_name):
++        return base.export_visible(station, mode_name, entries)
+diff --git a/forge/vis/station/bnd/mode.py b/forge/vis/station/bnd/mode.py
+index abd51c5..d253794 100644
+--- a/forge/vis/station/bnd/mode.py
++++ b/forge/vis/station/bnd/mode.py
+@@ -4,6 +4,10 @@ from ..default.mode import Mode, ViewList, detach, aerosol_modes, aerosol_public
+
+ station_modes = detach(aerosol_modes, aerosol_public, radiation_modes)
+
++for stage in ("raw", "editing", "clean"):
++    mode = f"radiation-{stage}"
++    station_modes[mode].insert(ViewList.Entry(f"{mode}-r99", "R99 comparison"))
++
+
+ station_modes['aerosol-raw'].remove('aerosol-raw-aethalometer')
+ station_modes['aerosol-raw'].remove('aerosol-raw-aethalometerstatus')
+diff --git a/forge/vis/station/bnd/view.py b/forge/vis/station/bnd/view.py
+index 33cfa4b..cf7c420 100644
+--- a/forge/vis/station/bnd/view.py
++++ b/forge/vis/station/bnd/view.py
+@@ -1,5 +1,6 @@
+ import typing
+ from collections import OrderedDict
++from forge.vis.view.timeseries import TimeSeries
+ from ..default.view import detach, View, aerosol_views, aerosol_public, radiation_views
+ from ..default.aerosol.wind import Wind
+ from .counts import ParticleConcentration, EditingParticleConcentration, ADMagicCPC250StatusSecondary
+@@ -8,6 +9,32 @@ from .pressure import Pressure
+
+ station_views = detach(aerosol_views, aerosol_public, radiation_views)
+
++
++def comparison(*stages: str) -> TimeSeries:
++    view = TimeSeries()
++    view.title = "R99 comparison"
++    for stage in stages:
++        mode = f"radiation-{stage}"
++        graph = TimeSeries.Graph()
++        graph.title = "Edited" if stage == "editing" else stage.title()
++        graph.contamination = f"{mode}-contamination"
++        view.graphs.append(graph)
++        axis = TimeSeries.Axis()
++        axis.title = "W/m²"
++        axis.format_code = ".1f"
++        graph.axes.append(axis)
++        trace = TimeSeries.Trace(axis)
++        trace.legend = "R99 global irradiance"
++        trace.data_record = f"{mode}-r99"
++        trace.data_field = "flux"
++        graph.traces.append(trace)
++    return view
++
++
++station_views["radiation-raw-r99"] = comparison("raw")
++station_views["radiation-editing-r99"] = comparison("raw", "editing")
++station_views["radiation-clean-r99"] = comparison("clean")
++
+ station_views['aerosol-raw-counts'] = ParticleConcentration('aerosol-raw')
+ station_views['aerosol-realtime-counts'] = ParticleConcentration('aerosol-realtime', realtime=True)
+ station_views['aerosol-editing-counts'] = EditingParticleConcentration()

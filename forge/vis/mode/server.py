@@ -56,7 +56,8 @@ async def _default_mode(request: Request) -> Response:
         mode = lookup_mode(request, station, mode_name)
         if mode is not None:
             return RedirectResponse(request.url_for('mode', station=station, mode_name=mode.mode_name))
-    mode = default_mode(request, station, mode_name=mode_name)
+    available_modes = visible_modes(request, station, mode_name=mode_name)
+    mode = available_modes.default_mode(request, station)
     if mode is None:
         if not request.user.can_request_access:
             try:
@@ -64,7 +65,6 @@ async def _default_mode(request: Request) -> Response:
             except NoMatchFound:
                 raise HTTPException(starlette.status.HTTP_403_FORBIDDEN, detail="Invalid authentication")
         return RedirectResponse(str(request.url_for('request_access')) + f"?station={station}")
-    available_modes = visible_modes(request, station, mode_name=mode_name)
     return HTMLResponse(await package_template('mode', 'index.html').render_async(
         request=request,
         station=station,
